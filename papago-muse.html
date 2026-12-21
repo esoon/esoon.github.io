@@ -1,0 +1,388 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>趴趴GO家族族譜</title>
+<meta name="description" content="趴趴GO家族族譜：五個家庭、二十位家人，六種風格可切換。">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    transition: background .3s;
+    padding: 14px 10px 30px;
+  }
+
+  /* ===== 六種風格 ===== */
+  body.tA { --bg: radial-gradient(ellipse at 50% -10%, #fdf8ec, #f8f1e2 55%, #f1e6d0); --ink:#33302b; --muted:#8a7f70; --head:#23483c; --kicker:#a07d2c; --rootbg:linear-gradient(160deg,#2f5d4c,#1e3d33); --rootink:#fdf6e3; --rootbd:#c9a94e; --line:#a07d2c; --trunk:linear-gradient(180deg,#8a6b45,#a07d2c); --card:#fffdf8; --frame:rgba(184,145,42,.35); --countbg:#23483c; --countink:#f5e9cf; }
+  body.tB { --bg: linear-gradient(180deg,#f4f8fa,#eaf1f4); --ink:#2c3e4a; --muted:#7d93a1; --head:#33566b; --kicker:#7d93a1; --rootbg:linear-gradient(160deg,#4a7a96,#33566b); --rootink:#fff; --rootbd:#bcd3de; --line:#9db8c6; --trunk:linear-gradient(180deg,#9db8c6,#7d9cae); --card:#ffffff; --frame:rgba(74,122,150,.22); --countbg:#33566b; --countink:#e8f2f7; }
+  body.tC { --bg: radial-gradient(ellipse at 50% -10%,#fff6e6,#fbeed6 55%,#f6dfba); --ink:#4a2c22; --muted:#a07a63; --head:#8e2f2f; --kicker:#b8912a; --rootbg:linear-gradient(160deg,#a83a32,#7c2626); --rootink:#ffe9b8; --rootbd:#d9ab4e; --line:#c49a3f; --trunk:linear-gradient(180deg,#a83a32,#c49a3f); --card:#fffaf0; --frame:rgba(184,145,42,.5); --countbg:#8e2f2f; --countink:#ffe9b8; }
+  body.tD { --bg: linear-gradient(180deg,#bfe3f2 0%,#dff2e4 45%,#b9ddae 78%,#93c98a 100%); --ink:#2e4630; --muted:#6d8a6a; --head:#2e5d3a; --kicker:#5b8c5a; --rootbg:radial-gradient(circle at 35% 30%,#7fb069,#3d7a44 70%); --rootink:#fffef2; --rootbd:#e9f5c9; --line:#7a5a3a; --trunk:linear-gradient(180deg,#8a6b45,#6d4f30); --card:rgba(255,254,245,.94); --frame:rgba(255,255,255,.55); --countbg:#2e5d3a; --countink:#eef7dc; }
+  body.tE { --bg: radial-gradient(ellipse at 50% -10%,#2b3a67,#16203f 60%,#0d152e); --ink:#f2ead8; --muted:#a9b4d4; --head:#f5e9cf; --kicker:#c9a94e; --rootbg:radial-gradient(circle at 35% 30%,#f7dc9a,#c9a94e 72%); --rootink:#2a2110; --rootbd:#ffe9b8; --line:#c9a94e; --trunk:linear-gradient(180deg,#ffe9b8,#c9a94e); --card:rgba(38,50,92,.88); --frame:rgba(201,169,78,.4); --countbg:rgba(201,169,78,.2); --countink:#ffe9b8; }
+  body.tF { --bg: radial-gradient(ellipse at 50% -10%,#fff5f7,#fdeef2 55%,#fadfe8); --ink:#5a3a44; --muted:#b08a96; --head:#a8526e; --kicker:#d48aa4; --rootbg:radial-gradient(circle at 35% 30%,#f6b8c9,#d97b9c 72%); --rootink:#fff; --rootbd:#ffe3ec; --line:#d48aa4; --trunk:linear-gradient(180deg,#b08a7a,#96705f); --card:#fffafd; --frame:rgba(212,138,164,.4); --countbg:#a8526e; --countink:#ffeef3; }
+
+  .page { max-width: 880px; margin: 0 auto; position: relative; padding: 22px 12px 20px; }
+  .page::before { content:""; position:absolute; inset:0; border:1.5px solid var(--frame); border-radius:26px; pointer-events:none; }
+  .stars { position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .3s;
+    background-image:
+      radial-gradient(2px 2px at 12% 18%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 84% 12%, #ffe9b8, transparent),
+      radial-gradient(1.5px 1.5px at 68% 30%, #fff, transparent),
+      radial-gradient(2px 2px at 28% 42%, #ffe9b8, transparent),
+      radial-gradient(1.5px 1.5px at 92% 48%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 6% 62%, #fff, transparent); }
+  body.tE .stars { opacity:.9; }
+
+  /* ===== 風格切換列 ===== */
+  .controls { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; position:relative; z-index:2; margin-bottom:16px; }
+  .controls button {
+    font:inherit; font-size:13px; cursor:pointer; border-radius:999px; padding:6px 13px;
+    border:1px solid var(--frame); background:var(--card); color:var(--ink);
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .controls button .dot { width:11px; height:11px; border-radius:50%; border:1px solid rgba(0,0,0,.12); }
+  .controls button.on { background:var(--countbg); color:var(--countink); border-color:transparent; font-weight:700; }
+  .controls .sep { width:100%; height:0; }
+
+  /* ===== 標題與倒數 ===== */
+  .head { text-align:center; position:relative; }
+  .head .k { font-size:11px; letter-spacing:5px; color:var(--kicker); }
+  .head h1 { font-size:clamp(24px,6vw,34px); letter-spacing:3px; color:var(--head); margin:4px 0 2px; }
+  .count { display:inline-block; margin-top:8px; background:var(--countbg); color:var(--countink);
+           padding:5px 16px; border-radius:999px; font-size:13.5px; }
+  .count b { color:#ffd98a; font-variant-numeric:tabular-nums; }
+
+  /* ===== 樹根與主枝 ===== */
+  .rootwrap { text-align:center; margin-top:20px; position:relative; }
+  .root { display:inline-flex; flex-direction:column; align-items:center; justify-content:center;
+          width:112px; height:112px; border-radius:50%;
+          background:var(--rootbg); color:var(--rootink); border:3px solid var(--rootbd);
+          box-shadow:0 6px 16px rgba(0,0,0,.22); position:relative; z-index:2; }
+  .root .t { font-size:18px; font-weight:700; letter-spacing:2px; line-height:1.35; }
+  .root .s { font-size:11px; opacity:.88; margin-top:2px; }
+  .trunk { width:4px; height:28px; background:var(--trunk); margin:0 auto; border-radius:2px; position:relative; }
+  .bus { height:3px; margin:0 9.5%; border-radius:2px; position:relative;
+         background:linear-gradient(90deg, transparent, var(--line) 8%, var(--line) 92%, transparent); }
+
+  /* ===== 全樹圖 ===== */
+  .cols { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; padding:0 2px; position:relative; }
+  @media (max-width:480px){ .cols{ gap:4px; } }
+  .col { text-align:center; cursor:pointer; background:none; border:none; font:inherit; padding:0; min-width:0; color:inherit; }
+  .drop { width:3px; height:22px; margin:0 auto; border-radius:2px; background:var(--fc); position:relative; }
+  .drop::before { content:""; position:absolute; top:-4px; left:50%; transform:translateX(-50%);
+                  width:9px; height:9px; border-radius:50%; background:var(--fc); border:2px solid var(--card); }
+  .couple { background:var(--card); border:1.5px solid color-mix(in srgb, var(--fc) 45%, transparent);
+            border-top:5px solid var(--fc); border-radius:13px; padding:8px 2px 7px;
+            box-shadow:0 3px 9px rgba(0,0,0,.12); transition:box-shadow .15s, transform .15s; }
+  .col.sel .couple { box-shadow:0 0 0 2.5px var(--fc), 0 6px 14px rgba(0,0,0,.18); transform:translateY(-2px); }
+  .couple .fn { font-size:11.5px; font-weight:700; color:var(--fc); letter-spacing:2px; }
+  .avas { display:flex; justify-content:center; margin:5px 0 4px; }
+  .ava { width:28px; height:28px; border-radius:50%; color:#fff; font-size:13px; font-weight:700;
+         display:flex; align-items:center; justify-content:center; border:2px solid var(--card); }
+  .ava + .ava { margin-left:-8px; }
+  .couple .pn { font-size:clamp(11px,2.8vw,14px); color:var(--ink); line-height:1.55; font-weight:600; white-space:nowrap; }
+  .stem { width:2.5px; height:18px; margin:0 auto; opacity:.8;
+          background:repeating-linear-gradient(180deg, var(--fc) 0 4px, transparent 4px 7px); }
+  .kid { background:color-mix(in srgb, var(--fc) 13%, var(--card));
+         border:1px solid color-mix(in srgb, var(--fc) 32%, transparent);
+         border-radius:11px; padding:8px 1px 7px; margin-bottom:7px; position:relative; }
+  .kid .rank { position:absolute; top:-7px; right:-3px; background:var(--fc); color:#fff;
+               font-size:10.5px; font-weight:700; width:19px; height:19px; border-radius:50%;
+               display:flex; align-items:center; justify-content:center; }
+  .kid .ava2 { width:36px; height:36px; border-radius:50%; background:var(--fc); color:#fff;
+               font-size:16px; font-weight:700; display:flex; align-items:center; justify-content:center;
+               margin:0 auto 5px; border:2px solid var(--card); }
+  .kid .nm { font-size:clamp(11.5px,3vw,14.5px); font-weight:700; color:var(--ink); white-space:nowrap; }
+  .kid .ag { font-size:11px; color:var(--muted); margin-top:1px; }
+
+  /* ===== 生日詳情 ===== */
+  .detail { margin:16px 6px 2px; background:var(--card); position:relative;
+            border:1.5px solid color-mix(in srgb, var(--fc) 42%, transparent);
+            border-radius:16px; padding:14px 16px; }
+  .detail h3 { font-size:16px; color:var(--fc); letter-spacing:1px; margin-bottom:9px; }
+  .detail .rows { display:grid; grid-template-columns:1fr 1fr; gap:7px 18px; font-size:14.5px; color:var(--ink); }
+  @media (max-width:480px){ .detail .rows{ grid-template-columns:1fr; } }
+  .detail .rows div { display:flex; justify-content:space-between; gap:10px;
+                      border-bottom:1px dashed color-mix(in srgb, var(--line) 45%, transparent); padding-bottom:6px; }
+  .detail .rows span { color:var(--muted); font-size:13px; white-space:nowrap; }
+
+  /* ===== 單支放大版 ===== */
+  .dots { display:flex; justify-content:space-between; margin:0 4%; position:relative; }
+  .dots::before { content:""; position:absolute; top:50%; left:2%; right:2%; height:3px;
+                  background:var(--line); border-radius:2px; opacity:.7; }
+  .dotbtn { position:relative; z-index:1; width:44px; height:44px; border-radius:50%;
+            border:2.5px solid var(--card); color:#fff; font-weight:700; font-size:17px; cursor:pointer;
+            box-shadow:0 3px 8px rgba(0,0,0,.22); font-family:inherit; }
+  .dotbtn.sel { transform:scale(1.18); box-shadow:0 0 0 3px var(--line), 0 5px 12px rgba(0,0,0,.28); }
+  .bigstem { width:3.5px; height:32px; margin:0 auto; border-radius:2px; }
+  .bigcouple { max-width:360px; margin:0 auto; background:var(--card); position:relative;
+               border:1.5px solid color-mix(in srgb, var(--fc) 45%, transparent);
+               border-top:6px solid var(--fc); border-radius:18px; padding:16px 12px 14px;
+               box-shadow:0 5px 15px rgba(0,0,0,.14); text-align:center; }
+  .bigcouple .pair { display:flex; justify-content:center; gap:8px; align-items:flex-start; }
+  .bigcouple .person { flex:1; }
+  .bigcouple .ava { width:56px; height:56px; font-size:22px; margin:0 auto 6px; }
+  .bigcouple .nm { font-size:18px; font-weight:700; color:var(--ink); letter-spacing:1px; }
+  .bigcouple .bd { font-size:12.5px; color:var(--muted); margin-top:2px; }
+  .bigcouple .heart { align-self:center; width:30px; height:30px; border-radius:50%; color:#fff;
+                      display:flex; align-items:center; justify-content:center; font-size:14px;
+                      margin-top:14px; flex:0 0 auto; }
+  .fork { max-width:360px; margin:0 auto; height:28px; position:relative; }
+  .fork .v { position:absolute; left:50%; top:0; width:3px; height:14px; transform:translateX(-50%); }
+  .fork .h { position:absolute; left:25%; right:25%; top:14px; height:3px; border-radius:2px; }
+  .fork .l { position:absolute; top:14px; left:25%; width:3px; height:14px; }
+  .fork .r { position:absolute; top:14px; right:25%; width:3px; height:14px; }
+  .bigkids { display:grid; grid-template-columns:1fr 1fr; gap:12px; max-width:360px; margin:0 auto; position:relative; }
+  .bigkid { background:color-mix(in srgb, var(--fc) 11%, var(--card));
+            border:1.5px solid color-mix(in srgb, var(--fc) 34%, transparent);
+            border-radius:16px; padding:15px 6px 13px; text-align:center; position:relative; }
+  .bigkid .rank { position:absolute; top:-9px; left:-7px; color:#fff; font-size:12px; font-weight:700;
+                  width:25px; height:25px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .bigkid .ava2 { width:50px; height:50px; border-radius:50%; color:#fff; font-size:21px; font-weight:700;
+                  display:flex; align-items:center; justify-content:center; margin:0 auto 7px; border:2.5px solid var(--card); }
+  .bigkid .nm { font-size:18px; font-weight:700; color:var(--ink); letter-spacing:1px; }
+  .bigkid .meta { font-size:13px; color:var(--muted); margin-top:4px; }
+  .bigkid .age { display:inline-block; margin-top:8px; background:var(--card);
+                 border:1px solid color-mix(in srgb, var(--fc) 42%, transparent);
+                 font-size:13px; font-weight:700; padding:2px 13px; border-radius:999px; }
+
+  .foot { text-align:center; font-size:12px; color:var(--muted); margin-top:16px; position:relative; line-height:1.7; }
+</style>
+</head>
+<body class="tF"><!-- 預設風格 F 櫻花粉彩；想改預設就把 tF 換成 tA～tE -->
+
+<div class="page">
+  <div class="stars"></div>
+  <div class="controls" id="controls"></div>
+  <div id="app"></div>
+  <div class="foot">點樹上任一家庭看生日詳情<br>資料由 Google 試算表自動更新</div>
+</div>
+
+<script>
+/* ================= 設定區（要改就改這裡） ================= */
+var DATA_URL = "https://script.google.com/macros/s/AKfycbxx9pDL86eisatskjvZDqytcn9ab_gKHp28YM2EM4KvScW7WMR7JXCPq5qdT4GxV-x6/exec";
+var COUNTDOWN_TARGET = "2027-01-01T00:00:00+08:00"; // 喝茫日子
+var DEFAULT_STYLE = "F";                            // 預設風格 A～F
+var BRANCH_COLORS = ["#c96f4a", "#5b8c5a", "#b8912a", "#4a7a96", "#8a6ba8"];
+var STYLES = [
+  ["A", "A 溫潤家譜", "#2f5d4c"],
+  ["B", "B 現代清爽", "#4a7a96"],
+  ["C", "C 慶典紅金", "#a83a32"],
+  ["D", "D 手繪森林", "#5b8c5a"],
+  ["E", "E 夜空星圖", "#2b3a67"],
+  ["F", "F 櫻花粉彩", "#e59ab4"]
+];
+
+/* 備份資料：抓不到線上資料時用這份（格式與試算表相同，pic 目前不使用） */
+var FALLBACK = [
+  {"parent":-1,"name":"趴趴GO家族","sort":"","birth":"","pic":""},
+  {"parent":0,"name":"李冠緯(5.26)-李雅儒(9.9)","sort":"","birth":"","pic":""},
+  {"parent":1,"name":"李芯伶(2006.2.17)[1]","sort":1,"birth":"2006-02-16T16:00:00.000Z","pic":""},
+  {"parent":1,"name":"李芷妤(2009.7.9)[3]","sort":2,"birth":"2009-07-08T16:00:00.000Z","pic":""},
+  {"parent":0,"name":"葉耀仁(4.12)-王孝慈(5.12)","sort":"","birth":"","pic":""},
+  {"parent":4,"name":"葉家昇(2009.4.9)[2]","sort":1,"birth":"2009-04-08T16:00:00.000Z","pic":""},
+  {"parent":4,"name":"葉家丞(2011.7.12)[5]","sort":2,"birth":"2011-07-11T16:00:00.000Z","pic":""},
+  {"parent":0,"name":"黃建學-胡育萍(1.2)","sort":"","birth":"","pic":""},
+  {"parent":7,"name":"黃湘芸(2010.1.20)[4]","sort":1,"birth":"2010-01-19T16:00:00.000Z","pic":""},
+  {"parent":7,"name":"黃允顥(2012.4.1)[6]","sort":2,"birth":"2012-03-31T16:00:00.000Z","pic":""},
+  {"parent":0,"name":"陳意順(1.25)-梁　琦(8.5)","sort":"","birth":"","pic":""},
+  {"parent":10,"name":"陳士滕(2013.6.27)[7]","sort":1,"birth":"2013-06-26T16:00:00.000Z","pic":""},
+  {"parent":0,"name":"林良樺(7.20)-陳怡伶(1.1)","sort":"","birth":"","pic":""},
+  {"parent":12,"name":"林芮安(2014.7.23)[8]","sort":1,"birth":"2014-07-22T16:00:00.000Z","pic":""},
+  {"parent":10,"name":"陳筠樺(2015.04.20)[9]","sort":2,"birth":"2015-04-19T16:00:00.000Z","pic":""},
+  {"parent":12,"name":"林芷帆(2016.03.10)[10]","sort":2,"birth":"2016-03-09T16:00:00.000Z","pic":""}
+];
+
+/* ================= 狀態 ================= */
+var state = { style: DEFAULT_STYLE, view: "full", branch: 3 };
+try {
+  var saved = localStorage.getItem("papago-style");
+  if (saved && "ABCDEF".indexOf(saved) >= 0) state.style = saved;
+} catch (e) {}
+var families = [];
+var rootName = "趴趴GO家族";
+
+/* ================= 資料解析 ================= */
+function parseCouple(name) {
+  var m = String(name).match(/^(.+?)(?:\(([^)]*)\))?\s*-\s*(.+?)(?:\(([^)]*)\))?$/);
+  if (!m) return [[name, ""], ["", ""]];
+  return [[m[1].trim(), fmtMD(m[2])], [m[3].trim(), fmtMD(m[4])]];
+}
+function fmtMD(s) {
+  if (!s) return "生日待補";
+  var p = String(s).split(".");
+  if (p.length === 2) return (+p[0]) + "月" + (+p[1]) + "日";
+  return s;
+}
+function parseChild(row) {
+  var name = String(row.name);
+  var rankM = name.match(/\[(\d+)\]/);
+  var dateM = name.match(/\((\d{4})\.(\d{1,2})\.(\d{1,2})\)/);
+  var clean = name.replace(/\[[^\]]*\]/g, "").replace(/\([^)]*\)/g, "").trim();
+  var birth = null;
+  if (dateM) birth = { y:+dateM[1], m:+dateM[2], d:+dateM[3] };
+  else if (row.birth) {
+    var dt = new Date(row.birth);
+    if (!isNaN(dt)) {
+      var parts = new Intl.DateTimeFormat("en-CA", { timeZone:"Asia/Taipei", year:"numeric", month:"2-digit", day:"2-digit" }).format(dt).split("-");
+      birth = { y:+parts[0], m:+parts[1], d:+parts[2] };
+    }
+  }
+  return { name: clean, rank: rankM ? +rankM[1] : "", birth: birth, sort: +row.sort || 99 };
+}
+function ageOf(birth) {
+  if (!birth) return "";
+  var now = new Date();
+  var age = now.getFullYear() - birth.y;
+  if (now.getMonth() + 1 < birth.m || (now.getMonth() + 1 === birth.m && now.getDate() < birth.d)) age--;
+  return age;
+}
+function buildFamilies(rows) {
+  var rootIdx = rows.findIndex(function (r) { return r.parent === -1; });
+  if (rootIdx < 0) rootIdx = 0;
+  rootName = rows[rootIdx].name || rootName;
+  var couples = [];
+  rows.forEach(function (r, i) { if (r.parent === rootIdx && r.name) couples.push({ row: r, idx: i }); });
+  families = couples.map(function (c, ci) {
+    var pair = parseCouple(c.row.name);
+    var kids = rows.filter(function (r) { return r.parent === c.idx && r.name; })
+                   .map(parseChild)
+                   .sort(function (a, b) { return a.sort - b.sort; });
+    return {
+      surname: pair[0][0].charAt(0),
+      color: BRANCH_COLORS[ci % BRANCH_COLORS.length],
+      pair: pair,
+      kids: kids
+    };
+  });
+  if (state.branch >= families.length) state.branch = 0;
+}
+
+/* ================= 畫面 ================= */
+function esc(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function headHTML() {
+  var total = families.reduce(function (n, f) { return n + 2 + f.kids.length; }, 0);
+  return '<div class="head"><div class="k">家 族 族 譜</div><h1>' + esc(rootName) + '</h1>'
+       + '<div class="count" id="countdown"></div></div>'
+       + '<div class="rootwrap"><div class="root"><div class="t">' + esc(rootName.replace("家族","")) + '<br>家族</div>'
+       + '<div class="s">' + families.length + ' 支 · ' + total + ' 人</div></div></div><div class="trunk"></div>';
+}
+function renderControls() {
+  var el = document.getElementById("controls");
+  el.innerHTML =
+    STYLES.map(function (t) {
+      return '<button data-k="style" data-v="' + t[0] + '" class="' + (state.style === t[0] ? "on" : "") + '">'
+           + '<span class="dot" style="background:' + t[2] + '"></span>' + t[1] + "</button>";
+    }).join("")
+    + '<span class="sep"></span>'
+    + [["full","全樹圖"],["single","單支放大版"]].map(function (t) {
+        return '<button data-k="view" data-v="' + t[0] + '" class="' + (state.view === t[0] ? "on" : "") + '">' + t[1] + "</button>";
+      }).join("");
+  el.querySelectorAll("button").forEach(function (b) {
+    b.onclick = function () {
+      state[b.dataset.k] = b.dataset.v;
+      if (b.dataset.k === "style") {
+        document.body.className = "t" + state.style;
+        try { localStorage.setItem("papago-style", state.style); } catch (e) {}
+      }
+      render();
+    };
+  });
+}
+function render() {
+  renderControls();
+  var app = document.getElementById("app");
+  var f = families[state.branch];
+  if (!f) { app.innerHTML = headHTML(); tickCountdown(); return; }
+
+  if (state.view === "full") {
+    app.innerHTML = headHTML() + '<div class="bus"></div><div class="cols">'
+      + families.map(function (x, i) {
+          return '<button class="col' + (i === state.branch ? " sel" : "") + '" data-branch="' + i + '" style="--fc:' + x.color + '">'
+            + '<div class="drop"></div><div class="couple"><div class="fn">' + x.surname + '家</div>'
+            + '<div class="avas"><span class="ava" style="background:' + x.color + '">' + x.pair[0][0].charAt(0) + '</span>'
+            + '<span class="ava" style="background:' + x.color + 'bb">' + x.pair[1][0].charAt(0) + '</span></div>'
+            + '<div class="pn">' + esc(x.pair[0][0]) + "<br>" + esc(x.pair[1][0]) + "</div></div>"
+            + '<div class="stem"></div>'
+            + x.kids.map(function (k) {
+                return '<div class="kid"><span class="rank">' + k.rank + '</span>'
+                     + '<div class="ava2">' + k.name.charAt(0) + '</div>'
+                     + '<div class="nm">' + esc(k.name) + '</div>'
+                     + '<div class="ag">' + ageOf(k.birth) + ' 歲</div></div>';
+              }).join("")
+            + "</button>";
+        }).join("")
+      + '</div><div class="detail" style="--fc:' + f.color + '"><h3>' + f.surname + '家生日詳情</h3><div class="rows">'
+      + f.pair.map(function (p) { return "<div>" + esc(p[0]) + "<span>" + esc(p[1]) + "</span></div>"; }).join("")
+      + f.kids.map(function (k) {
+          var bd = k.birth ? k.birth.y + "." + k.birth.m + "." + k.birth.d : "";
+          return "<div>" + esc(k.name) + "<span>" + bd + " · " + ageOf(k.birth) + " 歲</span></div>";
+        }).join("")
+      + "</div></div>";
+  } else {
+    app.innerHTML = headHTML()
+      + '<div class="dots">'
+      + families.map(function (x, i) {
+          return '<button class="dotbtn' + (i === state.branch ? " sel" : "") + '" data-branch="' + i
+               + '" style="background:' + x.color + '">' + x.surname + "</button>";
+        }).join("")
+      + '</div><div class="bigstem" style="background:' + f.color + '"></div>'
+      + '<div class="bigcouple" style="--fc:' + f.color + '"><div class="pair">'
+      + '<div class="person"><div class="ava" style="background:' + f.color + '">' + f.pair[0][0].charAt(0) + '</div>'
+      + '<div class="nm">' + esc(f.pair[0][0]) + '</div><div class="bd">生日 ' + esc(f.pair[0][1]) + "</div></div>"
+      + '<div class="heart" style="background:' + f.color + '">&#10084;</div>'
+      + '<div class="person"><div class="ava" style="background:' + f.color + 'bb">' + f.pair[1][0].charAt(0) + '</div>'
+      + '<div class="nm">' + esc(f.pair[1][0]) + '</div><div class="bd">生日 ' + esc(f.pair[1][1]) + "</div></div>"
+      + "</div></div>"
+      + '<div class="fork"><span class="v" style="background:' + f.color + '"></span>'
+      + '<span class="h" style="background:' + f.color + '"></span>'
+      + '<span class="l" style="background:' + f.color + '"></span>'
+      + '<span class="r" style="background:' + f.color + '"></span></div>'
+      + '<div class="bigkids" style="--fc:' + f.color + '">'
+      + f.kids.map(function (k) {
+          var bd = k.birth ? k.birth.y + "." + k.birth.m + "." + k.birth.d : "";
+          return '<div class="bigkid"><span class="rank" style="background:' + f.color + '">' + k.rank + "</span>"
+               + '<div class="ava2" style="background:' + f.color + '">' + k.name.charAt(0) + "</div>"
+               + '<div class="nm">' + esc(k.name) + '</div><div class="meta">' + bd + "</div>"
+               + '<span class="age" style="color:' + f.color + '">' + ageOf(k.birth) + " 歲</span></div>";
+        }).join("")
+      + "</div>";
+  }
+
+  app.querySelectorAll("[data-branch]").forEach(function (b) {
+    b.onclick = function () { state.branch = +b.dataset.branch; render(); };
+  });
+  tickCountdown();
+}
+
+/* ================= 倒數計時 ================= */
+function tickCountdown() {
+  var el = document.getElementById("countdown");
+  if (!el) return;
+  var diff = new Date(COUNTDOWN_TARGET) - new Date();
+  if (diff <= 0) { el.innerHTML = "喝茫日子到了，乾杯！"; return; }
+  var d = Math.floor(diff / 86400000);
+  var h = Math.floor(diff % 86400000 / 3600000);
+  var m = Math.floor(diff % 3600000 / 60000);
+  var s = Math.floor(diff % 60000 / 1000);
+  el.innerHTML = "離喝茫日子剩 <b>" + d + "</b> 天 <b>" + h + "</b> 時 <b>" + m + "</b> 分 <b>" + s + "</b> 秒";
+}
+setInterval(tickCountdown, 1000);
+
+/* ================= 啟動：先用備份資料畫面，再抓線上最新資料 ================= */
+document.body.className = "t" + state.style;
+buildFamilies(FALLBACK);
+render();
+
+fetch(DATA_URL)
+  .then(function (r) { return r.json(); })
+  .then(function (rows) {
+    if (Array.isArray(rows) && rows.length > 1) { buildFamilies(rows); render(); }
+  })
+  .catch(function () { /* 抓不到就維持備份資料 */ });
+</script>
+</body>
+</html>
