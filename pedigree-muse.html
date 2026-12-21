@@ -1,0 +1,411 @@
+﻿<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>陳文錦 ＆ 謝探 子孫族譜</title>
+<meta name="description" content="陳文錦、謝探子孫族譜：共八代，六種風格可切換，可搜尋家人。">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+    min-height: 100vh;
+    background: var(--bg);
+    color: var(--ink);
+    transition: background .3s;
+    padding: 14px 10px 30px;
+  }
+
+  /* ===== 六種風格 ===== */
+  body.tA { --bg: radial-gradient(ellipse at 50% -10%, #fdf8ec, #f8f1e2 55%, #f1e6d0); --ink:#33302b; --muted:#8a7f70; --head:#23483c; --kicker:#a07d2c; --rootbg:linear-gradient(160deg,#2f5d4c,#1e3d33); --rootink:#fdf6e3; --rootbd:#c9a94e; --line:#a07d2c; --card:#fffdf8; --frame:rgba(184,145,42,.35); --countbg:#23483c; --countink:#f5e9cf; }
+  body.tB { --bg: linear-gradient(180deg,#f4f8fa,#eaf1f4); --ink:#2c3e4a; --muted:#7d93a1; --head:#33566b; --kicker:#7d93a1; --rootbg:linear-gradient(160deg,#4a7a96,#33566b); --rootink:#fff; --rootbd:#bcd3de; --line:#9db8c6; --card:#ffffff; --frame:rgba(74,122,150,.22); --countbg:#33566b; --countink:#e8f2f7; }
+  body.tC { --bg: radial-gradient(ellipse at 50% -10%,#fff6e6,#fbeed6 55%,#f6dfba); --ink:#4a2c22; --muted:#a07a63; --head:#8e2f2f; --kicker:#b8912a; --rootbg:linear-gradient(160deg,#a83a32,#7c2626); --rootink:#ffe9b8; --rootbd:#d9ab4e; --line:#c49a3f; --card:#fffaf0; --frame:rgba(184,145,42,.5); --countbg:#8e2f2f; --countink:#ffe9b8; }
+  body.tD { --bg: linear-gradient(180deg,#bfe3f2 0%,#dff2e4 45%,#b9ddae 78%,#93c98a 100%); --ink:#2e4630; --muted:#6d8a6a; --head:#2e5d3a; --kicker:#5b8c5a; --rootbg:radial-gradient(circle at 35% 30%,#7fb069,#3d7a44 70%); --rootink:#fffef2; --rootbd:#e9f5c9; --line:#7a5a3a; --card:rgba(255,254,245,.94); --frame:rgba(255,255,255,.55); --countbg:#2e5d3a; --countink:#eef7dc; }
+  body.tE { --bg: radial-gradient(ellipse at 50% -10%,#2b3a67,#16203f 60%,#0d152e); --ink:#f2ead8; --muted:#a9b4d4; --head:#f5e9cf; --kicker:#c9a94e; --rootbg:radial-gradient(circle at 35% 30%,#f7dc9a,#c9a94e 72%); --rootink:#2a2110; --rootbd:#ffe9b8; --line:#c9a94e; --card:rgba(38,50,92,.88); --frame:rgba(201,169,78,.4); --countbg:rgba(201,169,78,.2); --countink:#ffe9b8; }
+  body.tF { --bg: radial-gradient(ellipse at 50% -10%,#fff5f7,#fdeef2 55%,#fadfe8); --ink:#5a3a44; --muted:#b08a96; --head:#a8526e; --kicker:#d48aa4; --rootbg:radial-gradient(circle at 35% 30%,#f6b8c9,#d97b9c 72%); --rootink:#fff; --rootbd:#ffe3ec; --line:#d48aa4; --card:#fffafd; --frame:rgba(212,138,164,.4); --countbg:#a8526e; --countink:#ffeef3; }
+
+  .page { max-width: 920px; margin: 0 auto; position: relative; padding: 22px 12px 20px; }
+  .page::before { content:""; position:absolute; inset:0; border:1.5px solid var(--frame); border-radius:26px; pointer-events:none; z-index:3; }
+  .stars { position:absolute; inset:0; pointer-events:none; opacity:0; transition:opacity .3s;
+    background-image:
+      radial-gradient(2px 2px at 12% 18%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 84% 12%, #ffe9b8, transparent),
+      radial-gradient(1.5px 1.5px at 68% 30%, #fff, transparent),
+      radial-gradient(2px 2px at 28% 42%, #ffe9b8, transparent),
+      radial-gradient(1.5px 1.5px at 92% 48%, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 6% 62%, #fff, transparent); }
+  body.tE .stars { opacity:.9; }
+
+  /* ===== 風格切換列 ===== */
+  .controls { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; position:relative; z-index:2; margin-bottom:16px; }
+  .controls button {
+    font:inherit; font-size:13px; cursor:pointer; border-radius:999px; padding:6px 13px;
+    border:1px solid var(--frame); background:var(--card); color:var(--ink);
+    display:inline-flex; align-items:center; gap:6px;
+    transition: transform .12s, box-shadow .12s;
+  }
+  .controls button:active, .pills button:active, .zoom button:active,
+  .searchbar button:active { transform: scale(.93); }
+  .controls button .dot { width:11px; height:11px; border-radius:50%; border:1px solid rgba(0,0,0,.12); }
+  .controls button.on { background:var(--countbg); color:var(--countink); border-color:transparent; font-weight:700; }
+
+  /* ===== 標題 ===== */
+  .head { text-align:center; position:relative; }
+  .head .k { font-size:11px; letter-spacing:5px; color:var(--kicker); }
+  .head h1 { font-size:clamp(22px,5.5vw,32px); letter-spacing:2px; color:var(--head); margin:4px 0 2px; }
+  .head .origin { font-size:12.5px; color:var(--muted); line-height:1.65; }
+  .count { display:inline-block; margin-top:8px; background:var(--countbg); color:var(--countink);
+           padding:5px 16px; border-radius:999px; font-size:13px; }
+
+  /* ===== 搜尋列：Web 浮動右下，手機置底 ===== */
+  .searchbar {
+    position: fixed; right: 18px; bottom: 18px; z-index: 50;
+    display: flex; gap: 6px; align-items: center;
+    padding: 8px; border-radius: 999px;
+    background: color-mix(in srgb, var(--card) 92%, transparent);
+    border: 1.5px solid var(--frame);
+    box-shadow: 0 10px 28px rgba(0,0,0,.22);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .searchbar input { font:inherit; font-size:14.5px; padding:8px 15px; border-radius:999px;
+                     border:1.5px solid var(--frame); background:var(--card); color:var(--ink);
+                     width:190px; outline:none; }
+  .searchbar button { font:inherit; font-size:14px; padding:8px 18px; border-radius:999px; border:none;
+                      background:var(--countbg); color:var(--countink); cursor:pointer; font-weight:700; white-space:nowrap;
+                      transition: transform .12s; }
+  .searchbar .msg { font-size:13px; color:var(--muted); white-space:nowrap; }
+  .searchbar .msg:empty { display:none; }
+  @media (max-width: 640px) {
+    .searchbar { left:10px; right:10px; bottom:calc(10px + env(safe-area-inset-bottom)); }
+    .searchbar input { flex:1; width:auto; min-width:0; }
+    body { padding-bottom: 96px; } /* 避免底部搜尋列擋住內容 */
+  }
+
+  /* ===== 祖先三代 ===== */
+  .genlab { text-align:center; font-size:11px; letter-spacing:3px; color:var(--muted); margin:16px 0 7px; position:relative; }
+  .rootwrap { text-align:center; position:relative; }
+  .root { display:inline-flex; flex-direction:column; align-items:center; justify-content:center;
+          width:122px; height:122px; border-radius:50%; padding:6px;
+          background:var(--rootbg); color:var(--rootink); border:3px solid var(--rootbd);
+          box-shadow:0 6px 16px rgba(0,0,0,.22); position:relative; z-index:2;
+          cursor:pointer; transition: transform .15s, box-shadow .15s; }
+  .root:active { transform: scale(.94); }
+  .root .t { font-size:17px; font-weight:700; letter-spacing:1px; line-height:1.4; }
+  .root .s { font-size:11px; opacity:.88; margin-top:2px; }
+  .trunk { width:4px; height:22px; background:var(--line); margin:0 auto; border-radius:2px; opacity:.75; }
+  .bus { height:3px; margin:0 12%; border-radius:2px; opacity:.8;
+         background:linear-gradient(90deg, transparent, var(--line) 8%, var(--line) 92%, transparent); }
+  .ancrow { display:flex; justify-content:center; gap:7px; padding:0 6px; position:relative; flex-wrap:wrap; }
+  .anc { flex:1; min-width:72px; max-width:160px; text-align:center; }
+  .anc .drop { width:3px; height:16px; margin:0 auto; background:var(--line); opacity:.65; border-radius:2px; }
+  .anccard { background:var(--card); border:1.5px solid var(--frame); border-top:5px solid var(--muted);
+             border-radius:13px; padding:8px 4px 7px; box-shadow:0 3px 9px rgba(0,0,0,.1); opacity:.62;
+             cursor:pointer; transition: transform .15s, box-shadow .15s, opacity .15s;
+             -webkit-tap-highlight-color: transparent; user-select:none; }
+  .anccard:active { transform: scale(.93); }
+  .anccard.selected { opacity:1; box-shadow:0 0 0 3px var(--line), 0 8px 20px rgba(0,0,0,.22); }
+  .anc.main .anccard { opacity:1; border-color:color-mix(in srgb, var(--line) 55%, transparent);
+                       border-top-color:var(--line);
+                       box-shadow:0 0 0 2px color-mix(in srgb, var(--line) 45%, transparent), 0 5px 13px rgba(0,0,0,.14); }
+  .anc.main .anccard.selected { box-shadow:0 0 0 3px var(--line), 0 8px 20px rgba(0,0,0,.22); }
+  .anccard .avas { display:flex; justify-content:center; margin-bottom:4px; }
+  .anccard .ava { width:27px; height:27px; border-radius:50%; color:#fff; font-size:12.5px; font-weight:700;
+                  display:flex; align-items:center; justify-content:center; border:2px solid var(--card); background:var(--muted); }
+  .anc.main .ava { background:var(--line); }
+  .anccard .ava + .ava { margin-left:-8px; }
+  .anccard .pn { font-size:13px; font-weight:600; color:var(--ink); line-height:1.55; white-space:nowrap; }
+  .anccard .sub { font-size:11px; color:var(--muted); margin-top:2px; }
+
+  /* ===== 第四代分支籤 ===== */
+  .pills { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; padding:2px 8px 0; position:relative; z-index:2; }
+  .pills button { font:inherit; font-size:13.5px; cursor:pointer; border-radius:999px; padding:7px 13px;
+                  border:1.5px solid var(--fc); background:var(--card); color:var(--ink);
+                  transition: transform .12s, box-shadow .12s; }
+  .pills button.on { background:var(--fc); color:#fff; font-weight:700;
+                     box-shadow:0 4px 12px color-mix(in srgb, var(--fc) 45%, transparent); }
+  .pills button small { opacity:.75; font-size:11px; }
+  .branchhead { text-align:center; margin:16px 8px 0; position:relative; }
+  .branchhead .bt { font-size:17px; font-weight:700; color:var(--fc); letter-spacing:1px; }
+  .branchhead .bs { font-size:12.5px; color:var(--muted); margin-top:2px; }
+  .zoom { display:flex; gap:6px; justify-content:center; margin-top:10px; position:relative; z-index:2; }
+  .zoom button { font:inherit; font-size:12.5px; cursor:pointer; border-radius:999px; padding:4px 14px;
+                 border:1px solid var(--frame); background:var(--card); color:var(--ink);
+                 transition: transform .12s; }
+  .zoom button.on { background:var(--countbg); color:var(--countink); border-color:transparent; font-weight:700; }
+
+  /* ===== 子樹（遞迴樹狀圖） ===== */
+  .treebox { overflow-x:auto; padding:8px 4px 12px; position:relative; scrollbar-width:thin; }
+  .tree { display:flex; justify-content:center; min-width:max-content; margin:0 auto; padding:4px 12px; }
+  .tree ul { display:flex; justify-content:center; padding:24px 0 0; margin:0; position:relative; }
+  .tree li { display:flex; flex-direction:column; align-items:center; padding:24px 5px 0; position:relative; list-style:none; }
+  .tree li::before, .tree li::after { content:""; position:absolute; top:0; right:50%; width:50%; height:24px;
+                                      border-top:2.5px solid var(--line); opacity:.65; }
+  .tree li::after { right:auto; left:50%; border-left:2.5px solid var(--line); }
+  .tree li:only-child::before, .tree li:only-child::after { display:none; }
+  .tree li:only-child { padding-top:0; }
+  .tree li:first-child::before, .tree li:last-child::after { border:0 none; }
+  .tree li:last-child::before { border-right:2.5px solid var(--line); border-radius:0 8px 0 0; }
+  .tree li:first-child::after { border-radius:8px 0 0 0; }
+  .tree ul ul::before { content:""; position:absolute; top:0; left:50%; width:0; height:24px;
+                        border-left:2.5px solid var(--line); opacity:.65; }
+  .tree > ul { padding-top:0; }
+  .tree > ul > li { padding-top:0; }
+  .node { background:var(--card); border:1.5px solid color-mix(in srgb, var(--fc) 45%, transparent);
+          border-top:5px solid var(--fc); border-radius:13px; padding:8px 10px 7px;
+          box-shadow:0 3px 9px rgba(0,0,0,.11); text-align:center; min-width:92px; position:relative;
+          cursor:pointer; transition: transform .15s, box-shadow .15s;
+          -webkit-tap-highlight-color: transparent; user-select:none; }
+  .node:hover { transform: translateY(-2px); box-shadow:0 7px 16px rgba(0,0,0,.16); }
+  .node:active { transform: scale(.93); box-shadow:0 2px 6px rgba(0,0,0,.18); }
+  .node.selected { box-shadow:0 0 0 3px var(--fc), 0 8px 20px rgba(0,0,0,.22); }
+  @keyframes clickPop {
+    0% { transform: scale(.93); }
+    55% { transform: scale(1.06); }
+    100% { transform: scale(1); }
+  }
+  .node.pop, .anccard.pop, .root.pop { animation: clickPop .35s ease-out; }
+  .node .avas { display:flex; justify-content:center; margin-bottom:4px; }
+  .node .ava { width:28px; height:28px; border-radius:50%; color:#fff; font-size:13px; font-weight:700;
+               display:flex; align-items:center; justify-content:center; border:2px solid var(--card); }
+  .node .ava + .ava { margin-left:-8px; }
+  .node .pn { font-size:13px; font-weight:600; color:var(--ink); line-height:1.55; white-space:nowrap; }
+  .node.hit { box-shadow:0 0 0 3px var(--fc), 0 6px 16px rgba(0,0,0,.2); }
+  /* 搜到後節點閃兩下 */
+  @keyframes flashRing {
+    0%, 100% { box-shadow: 0 0 0 3px var(--fc), 0 6px 16px rgba(0,0,0,.2); transform: scale(1); }
+    50% { box-shadow: 0 0 0 12px color-mix(in srgb, var(--fc) 45%, transparent), 0 10px 24px rgba(0,0,0,.28); transform: scale(1.08); }
+  }
+  .node.flash { animation: flashRing .65s ease-in-out 2; position:relative; z-index:2; }
+  .empty { text-align:center; color:var(--muted); font-size:14px; padding:18px 0 8px; position:relative; }
+  .foot { text-align:center; font-size:12px; color:var(--muted); margin-top:16px; position:relative; line-height:1.7; }
+</style>
+</head>
+<body class="tE"><!-- 預設風格 E 夜空星圖；想改預設就把 tE 換成 tA～tF -->
+
+<div class="page">
+  <div class="stars"></div>
+  <div class="controls" id="controls"></div>
+  <div id="app"></div>
+  <div class="foot">點上方分支籤展開子樹，子樹太寬可左右滑動<br>第四代起資料由 Google 試算表自動更新</div>
+</div>
+
+<div class="searchbar">
+  <input id="q" placeholder="搜尋家人姓名">
+  <button id="go">搜尋</button>
+  <span class="msg" id="searchMsg"></span>
+</div>
+
+<script>
+/* ================= 設定區（要改就改這裡） ================= */
+var DATA_URL = "https://script.google.com/macros/s/AKfycbyYS0QjFziloIOeGxZt_2MQrRI4qtPBdb3MLQJdLq9OPpSlskwInxhsqAazQVDpOF1C/exec";
+var DEFAULT_STYLE = "E";        // 預設風格 A～F（E 夜空星圖）
+var DEFAULT_BRANCH = 2;         // 預設分支：0邱陳育 1陳瑤珍 2陳瑤璋 3陳瑤林 4陳瑤謙 5陳瑤佳 6陳瑤評 7陳瑤琛
+var BRANCH_COLORS = ["#c96f4a","#8a6ba8","#4a7a96","#b8912a","#5b8c5a","#c25e7e","#7a6a53","#4a8a8a"];
+var STYLES = [
+  ["A","A 溫潤家譜","#2f5d4c"],
+  ["B","B 現代清爽","#4a7a96"],
+  ["C","C 慶典紅金","#a83a32"],
+  ["D","D 手繪森林","#5b8c5a"],
+  ["E","E 夜空星圖","#2b3a67"],
+  ["F","F 櫻花粉彩","#e59ab4"]
+];
+
+/* 祖先三代（寫死在程式裡，跟原 pedigree.html 一樣） */
+var ANCESTORS = {
+  gen1: ["陳文錦","謝探"],
+  origin: "福建省泉州府同安縣安仁里<br>市頭十六堡 市頭人氏",
+  gen2: [ {names:["陳田"]}, {names:["陳開"]},
+          {names:["陳佛","李泉","古荣生"], main:true, sub:"這一支傳下來"},
+          {names:["陳煥"]} ],
+  gen3: [ {names:["陳波","陳周碧"], main:true, sub:"八個子女"},
+          {names:["陳春耕"], sub:"女：阿美姑"} ]
+};
+
+/* 備份資料：抓不到線上資料時用這份。格式 [parent, name, sort]，pic 目前不使用 */
+var FALLBACK = [[-1,"陳波-陳周碧",1],[0,"邱炳輝-邱陳育",0],[0,"陳瑤珍",0],[0,"陳瑤璋-陳蘇足-陳潘甚",0],[3,"黃倍生-陳欣欣",1],[3,"劉文鼎-陳心心",2],[3,"陳得能",3],[3,"陳得福-陳莊千鶴",4],[7,"陳意順-梁琦",0],[3,"林水龍-陳英子",5],[0,"陳瑤林",0],[0,"陳瑤謙-陳蔡惜",0],[11,"陳靜江",1],[11,"陳澄江",3],[13,"陳元上-張毓琪",1],[14,"陳世昕",1],[14,"陳世緯",2],[13,"陳元正-林美玲-林宜靜",2],[17,"陳世穎",1],[17,"陳世泓-陳雅雯",2],[13,"陳元龍-曾玉樺",3],[20,"陳睿妤",1],[20,"陳睿伶",2],[20,"陳世毅",3],[11,"陳江通-陳珠江",4],[24,"徐亞華-陳盈如",1],[25,"徐士軒",1],[25,"徐士皓",2],[24,"魏文信-陳盈美",2],[28,"魏任儀",0],[24,"陳楷國",3],[30,"陳俞安",0],[24,"陳楷敏",4],[11,"林明哲-陳純純",6],[33,"林俊賢",1],[33,"林靜怡",2],[0,"陳瑤佳-陳邱好",0],[36,"林金源-陳素貞",1],[37,"林怡君",1],[37,"林敬恆-顏伊旻",2],[37,"林怡靚",3],[36,"賴錫昌-陳素環",2],[41,"賴筱涵",0],[36,"洪清賢-陳素容",3],[43,"洪偉銘",1],[43,"洪偉誠",2],[36,"陳克信-李瓊華",4],[46,"陳毅",1],[46,"陳陽",2],[36,"陳素如",5],[49,"洪萱恩",1],[49,"洪萱慈",2],[0,"陳瑤評-陳李瑟嬌",0],[52,"陳建重-陳林員",1],[53,"陳宗彥-陳仕宜",1],[54,"陳君瑗",1],[53,"康振雄-陳仕其",2],[56,"康皓翔",1],[53,"陳仕承-洪千柔",3],[52,"林東明-陳妙芳",2],[59,"林瑞婷",0],[52,"陳妙芬",3],[0,"陳瑤琛-陳林麗珠",0],[62,"陳彥豪-阮垂貞",1],[63,"陳雪柔",0],[62,"陳鈺正-黃美麗",2],[65,"陳致良-陳侑忻",1],[65,"陳秉宗",2],[62,"陳榮原-陳淑真",3],[68,"陳逸軒",1],[68,"陳逸翔-陳億玹",2],[68,"陳逸齊-林均",3],[62,"陳寶寧",4],[72,"林家賢-歐思廷",0],[62,"陳宏城",5],[74,"陳柏瑋",0],[14,"陳昰名",0],[56,"康昱翎",2],[8,"陳士滕",1],[54,"陳君琇",2],[8,"陳筠樺",2],[11,"陳義昭",2],[11,"陳義和",5],[58,"陳宥菲",1],[70,"陳辛羽",1],[58,"陳宥璇",2],[58,"陳宥愷",3],[19,"陳芯",1],[71,"陳彤",1]];
+
+/* ================= 狀態 ================= */
+var RAW = FALLBACK;
+var state = { style: DEFAULT_STYLE, branch: DEFAULT_BRANCH, zoom: 0.85, hit: "" };
+try {
+  var saved = localStorage.getItem("pedigree-style-v2"); /* 換 key 讓新預設 E 生效一次，之後記住家人選的 */
+  if (saved && "ABCDEF".indexOf(saved) >= 0) state.style = saved;
+} catch (e) {}
+
+/* ================= 資料工具 ================= */
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+function kidsOf(i){
+  return RAW.map(function(r,j){ return j; })
+            .filter(function(j){ return RAW[j][0] === i && RAW[j][1]; })
+            .sort(function(a,b){ return (RAW[a][2]||99) - (RAW[b][2]||99); });
+}
+function persons(i){ return RAW[i][1].split("-"); }
+function countPeople(i){
+  return persons(i).length + kidsOf(i).reduce(function(n,k){ return n + countPeople(k); }, 0);
+}
+function branchLabel(i){
+  var p = persons(i);
+  var y = p.filter(function(x){ return x.indexOf("瑤") >= 0; })[0];
+  return y || p[p.length-1];
+}
+function branches(){ return kidsOf(0); }
+
+/* ================= 畫面 ================= */
+function ancCard(a){
+  return '<div class="anc' + (a.main ? " main" : "") + '"><div class="drop"></div><div class="anccard">'
+       + '<div class="avas">' + a.names.map(function(x){ return '<span class="ava">' + x.charAt(0) + "</span>"; }).join("") + "</div>"
+       + '<div class="pn">' + a.names.join("<br>") + "</div>"
+       + (a.sub ? '<div class="sub">' + a.sub + "</div>" : "")
+       + "</div></div>";
+}
+function nodeHTML(i, color){
+  var p = persons(i);
+  var hit = state.hit && p.some(function(x){ return x.indexOf(state.hit) >= 0; });
+  return '<div class="node' + (hit ? " hit" : "") + '" style="--fc:' + color + '">'
+       + '<div class="avas">' + p.map(function(x,j){
+           return '<span class="ava" style="background:' + color + (j ? "bb" : "") + '">' + x.charAt(0) + "</span>";
+         }).join("") + "</div>"
+       + '<div class="pn">' + p.map(esc).join("<br>") + "</div></div>";
+}
+function treeHTML(i, color){
+  var ks = kidsOf(i);
+  return "<li>" + nodeHTML(i, color)
+       + (ks.length ? "<ul>" + ks.map(function(k){ return treeHTML(k, color); }).join("") + "</ul>" : "")
+       + "</li>";
+}
+function renderControls(){
+  var el = document.getElementById("controls");
+  el.innerHTML = STYLES.map(function(t){
+    return '<button data-v="' + t[0] + '" class="' + (state.style === t[0] ? "on" : "") + '">'
+         + '<span class="dot" style="background:' + t[2] + '"></span>' + t[1] + "</button>";
+  }).join("");
+  el.querySelectorAll("button").forEach(function(b){
+    b.onclick = function(){
+      state.style = b.dataset.v;
+      document.body.className = "t" + state.style;
+      try { localStorage.setItem("pedigree-style-v2", state.style); } catch (e) {}
+      render();
+    };
+  });
+}
+function render(){
+  renderControls();
+  var bs = branches();
+  if (state.branch >= bs.length) state.branch = 0;
+  var bi = bs[state.branch];
+  var color = BRANCH_COLORS[state.branch % BRANCH_COLORS.length];
+  /* 總人數 = 陳波這一支 + 祖先（第一代2 + 第二代6 + 陳春耕1 + 阿美姑1） */
+  var total = countPeople(0) + 10;
+
+  document.getElementById("app").innerHTML =
+      '<div class="head"><div class="k">家 族 族 譜</div>'
+    + "<h1>" + ANCESTORS.gen1.join(" ＆ ") + " 子孫族譜</h1>"
+    + '<div class="origin">' + ANCESTORS.origin + "</div>"
+    + '<div class="count">共八代 · ' + total + " 人</div></div>"
+
+    + '<div class="genlab">第 一 代</div>'
+    + '<div class="rootwrap"><div class="root"><div class="t">' + ANCESTORS.gen1.join("<br>") + '</div>'
+    + '<div class="s">開基祖</div></div></div>'
+    + '<div class="trunk"></div><div class="bus"></div>'
+    + '<div class="genlab">第 二 代</div>'
+    + '<div class="ancrow">' + ANCESTORS.gen2.map(ancCard).join("") + "</div>"
+    + '<div class="trunk"></div>'
+    + '<div class="genlab">第 三 代</div>'
+    + '<div class="ancrow">' + ANCESTORS.gen3.map(ancCard).join("") + "</div>"
+    + '<div class="trunk"></div>'
+    + '<div class="genlab">第 四 代 · 點選分支展開子樹</div>'
+    + '<div class="pills">'
+    + bs.map(function(b,i){
+        return '<button data-branch="' + i + '" class="' + (i === state.branch ? "on" : "")
+             + '" style="--fc:' + BRANCH_COLORS[i % BRANCH_COLORS.length] + '">'
+             + branchLabel(b) + " <small>" + countPeople(b) + "人</small></button>";
+      }).join("")
+    + "</div>"
+    + '<div class="branchhead" style="--fc:' + color + '"><div class="bt">'
+    + persons(bi).map(esc).join(" ＆ ") + ' 這一支</div>'
+    + '<div class="bs">共 ' + countPeople(bi) + " 人 · 子樹太寬可左右滑動</div></div>"
+    + '<div class="zoom">'
+    + [[0.65,"小"],[0.85,"中"],[1,"大"]].map(function(z){
+        return '<button data-zoom="' + z[0] + '" class="' + (state.zoom === z[0] ? "on" : "") + '">' + z[1] + "</button>";
+      }).join("")
+    + "</div>"
+    + (kidsOf(bi).length
+        ? '<div class="treebox"><div class="tree" style="zoom:' + state.zoom + '"><ul>'
+          + treeHTML(bi, color) + "</ul></div></div>"
+        : '<div class="treebox"><div class="tree"><ul><li>' + nodeHTML(bi, color) + "</li></ul></div></div>"
+          + '<div class="empty">這一支目前還沒有登記子孫</div>');
+
+  document.querySelectorAll("[data-branch]").forEach(function(b){
+    b.onclick = function(){ state.branch = +b.dataset.branch; render(); };
+  });
+  document.querySelectorAll("[data-zoom]").forEach(function(b){
+    b.onclick = function(){ state.zoom = +b.dataset.zoom; render(); };
+  });
+
+  /* 點節點：按壓回彈 + 選中框（同一時間只選一個） */
+  document.querySelectorAll(".node, .anccard, .root").forEach(function(el){
+    el.addEventListener("click", function(){
+      document.querySelectorAll(".node.selected, .anccard.selected")
+        .forEach(function(x){ x.classList.remove("selected"); });
+      if (el.classList.contains("node") || el.classList.contains("anccard")) el.classList.add("selected");
+      el.classList.remove("pop");
+      void el.offsetWidth; /* 重新觸發回彈動畫 */
+      el.classList.add("pop");
+      setTimeout(function(){ el.classList.remove("pop"); }, 380);
+    });
+  });
+}
+
+/* ================= 搜尋：跳支、捲到節點、閃兩下 ================= */
+function flashHits(){
+  var nodes = document.querySelectorAll(".node.hit");
+  if (!nodes.length) return;
+  nodes[0].scrollIntoView({ behavior:"smooth", block:"center", inline:"center" });
+  nodes.forEach(function(n){
+    n.classList.remove("flash");
+    void n.offsetWidth; /* 重新觸發動畫 */
+    n.classList.add("flash");
+    setTimeout(function(){ n.classList.remove("flash"); }, 1400);
+  });
+}
+function doSearch(){
+  var q = document.getElementById("q").value.trim();
+  var msg = document.getElementById("searchMsg");
+  state.hit = q; msg.textContent = "";
+  if (q) {
+    var bs = branches(), foundBranch = -1;
+    bs.forEach(function(b, i){
+      var found = false;
+      (function walk(n){
+        if (persons(n).some(function(x){ return x.indexOf(q) >= 0; })) found = true;
+        kidsOf(n).forEach(walk);
+      })(b);
+      if (found && foundBranch < 0) foundBranch = i;
+    });
+    if (foundBranch >= 0) state.branch = foundBranch;
+    else msg.textContent = "找不到「" + q + "」";
+  }
+  render();
+  if (q) setTimeout(flashHits, 80); /* 等畫面畫好再捲動＋閃爍 */
+}
+document.getElementById("go").onclick = doSearch;
+document.getElementById("q").addEventListener("keydown", function(e){ if (e.key === "Enter") doSearch(); });
+
+/* ================= 啟動：先用備份資料畫面，再抓線上最新資料 ================= */
+document.body.className = "t" + state.style;
+render();
+
+fetch(DATA_URL)
+  .then(function(r){ return r.json(); })
+  .then(function(rows){
+    if (Array.isArray(rows) && rows.length > 1) {
+      RAW = rows.filter(function(r){ return r && r.name; })
+                .map(function(r){ return [r.parent, r.name, +r.sort || 0]; });
+      render();
+    }
+  })
+  .catch(function(){ /* 抓不到就維持備份資料 */ });
+</script>
+</body>
+</html>
