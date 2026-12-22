@@ -1,10 +1,10 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>陳文錦 ＆ 謝探 子孫族譜</title>
-<meta name="description" content="陳文錦、謝探子孫族譜：共八代，六種風格可切換，可搜尋家人。">
+<title>陳波家族族譜</title>
+<meta name="description" content="陳波家族族譜：共八代，六種風格可切換，可搜尋家人。">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -52,7 +52,7 @@
   /* ===== 標題 ===== */
   .head { text-align:center; position:relative; }
   .head .k { font-size:11px; letter-spacing:5px; color:var(--kicker); }
-  .head h1 { font-size:clamp(22px,5.5vw,32px); letter-spacing:2px; color:var(--head); margin:4px 0 2px; }
+  .head h1 { font-size:clamp(24px,6vw,34px); letter-spacing:3px; color:var(--head); margin:4px 0 2px; }
   .head .origin { font-size:12.5px; color:var(--muted); line-height:1.65; }
   .count { display:inline-block; margin-top:8px; background:var(--countbg); color:var(--countink);
            padding:5px 16px; border-radius:999px; font-size:13px; }
@@ -99,8 +99,10 @@
   .ancrow { display:flex; justify-content:center; gap:7px; padding:0 6px; position:relative; flex-wrap:wrap; }
   .anc { flex:1; min-width:72px; max-width:160px; text-align:center; }
   .anc .drop { width:3px; height:16px; margin:0 auto; background:var(--line); opacity:.65; border-radius:2px; }
+  /* 每個欄位固定同高：不管 1 人、2 人、3 人都一樣高 */
   .anccard { background:var(--card); border:1.5px solid var(--frame); border-top:5px solid var(--muted);
              border-radius:13px; padding:8px 4px 7px; box-shadow:0 3px 9px rgba(0,0,0,.1); opacity:.62;
+             height:118px; display:flex; flex-direction:column; align-items:center; justify-content:center;
              cursor:pointer; transition: transform .15s, box-shadow .15s, opacity .15s;
              -webkit-tap-highlight-color: transparent; user-select:none; }
   .anccard:active { transform: scale(.93); }
@@ -151,14 +153,21 @@
                         border-left:2.5px solid var(--line); opacity:.65; }
   .tree > ul { padding-top:0; }
   .tree > ul > li { padding-top:0; }
+  /* 每個欄位固定同高：不管 1 人、2 人、3 人都一樣高 */
   .node { background:var(--card); border:1.5px solid color-mix(in srgb, var(--fc) 45%, transparent);
           border-top:5px solid var(--fc); border-radius:13px; padding:8px 10px 7px;
-          box-shadow:0 3px 9px rgba(0,0,0,.11); text-align:center; min-width:92px; position:relative;
+          box-shadow:0 3px 9px rgba(0,0,0,.11); text-align:center; min-width:96px; position:relative;
+          height:118px; display:flex; flex-direction:column; align-items:center; justify-content:center;
           cursor:pointer; transition: transform .15s, box-shadow .15s;
           -webkit-tap-highlight-color: transparent; user-select:none; }
   .node:hover { transform: translateY(-2px); box-shadow:0 7px 16px rgba(0,0,0,.16); }
   .node:active { transform: scale(.93); box-shadow:0 2px 6px rgba(0,0,0,.18); }
   .node.selected { box-shadow:0 0 0 3px var(--fc), 0 8px 20px rgba(0,0,0,.22); }
+  /* 世代標籤：第4代、第5代…… */
+  .node .gen { position:absolute; top:-10px; left:-8px; background:var(--fc); color:#fff;
+               font-size:10.5px; font-weight:700; letter-spacing:1px;
+               padding:2px 8px; border-radius:999px; border:2px solid var(--card);
+               box-shadow:0 2px 6px rgba(0,0,0,.18); white-space:nowrap; }
   @keyframes clickPop {
     0% { transform: scale(.93); }
     55% { transform: scale(1.06); }
@@ -199,8 +208,17 @@
 <script>
 /* ================= 設定區（要改就改這裡） ================= */
 var DATA_URL = "https://script.google.com/macros/s/AKfycbyYS0QjFziloIOeGxZt_2MQrRI4qtPBdb3MLQJdLq9OPpSlskwInxhsqAazQVDpOF1C/exec";
+var PAGE_TITLE = "陳波家族族譜";   // 網頁標題
 var DEFAULT_STYLE = "E";        // 預設風格 A～F（E 夜空星圖）
 var DEFAULT_BRANCH = 2;         // 預設分支：0邱陳育 1陳瑤珍 2陳瑤璋 3陳瑤林 4陳瑤謙 5陳瑤佳 6陳瑤評 7陳瑤琛
+var DEFAULT_ZOOM = 1;           // 預設字體大小：0.65小 0.85中 1大
+var ROOMS = {                   // 各房標註（沒寫的分支不標）
+  "陳瑤璋": "大房",
+  "陳瑤謙": "三房",
+  "陳瑤佳": "四房",
+  "陳瑤評": "五房",
+  "陳瑤琛": "六房"
+};
 var BRANCH_COLORS = ["#c96f4a","#8a6ba8","#4a7a96","#b8912a","#5b8c5a","#c25e7e","#7a6a53","#4a8a8a"];
 var STYLES = [
   ["A","A 溫潤家譜","#2f5d4c"],
@@ -227,7 +245,7 @@ var FALLBACK = [[-1,"陳波-陳周碧",1],[0,"邱炳輝-邱陳育",0],[0,"陳瑤
 
 /* ================= 狀態 ================= */
 var RAW = FALLBACK;
-var state = { style: DEFAULT_STYLE, branch: DEFAULT_BRANCH, zoom: 0.85, hit: "" };
+var state = { style: DEFAULT_STYLE, branch: DEFAULT_BRANCH, zoom: DEFAULT_ZOOM, hit: "" };
 try {
   var saved = localStorage.getItem("pedigree-style-v2"); /* 換 key 讓新預設 E 生效一次，之後記住家人選的 */
   if (saved && "ABCDEF".indexOf(saved) >= 0) state.style = saved;
@@ -249,6 +267,7 @@ function branchLabel(i){
   var y = p.filter(function(x){ return x.indexOf("瑤") >= 0; })[0];
   return y || p[p.length-1];
 }
+function roomOf(i){ return ROOMS[branchLabel(i)] || ""; }
 function branches(){ return kidsOf(0); }
 
 /* ================= 畫面 ================= */
@@ -259,19 +278,20 @@ function ancCard(a){
        + (a.sub ? '<div class="sub">' + a.sub + "</div>" : "")
        + "</div></div>";
 }
-function nodeHTML(i, color){
+function nodeHTML(i, color, gen){
   var p = persons(i);
   var hit = state.hit && p.some(function(x){ return x.indexOf(state.hit) >= 0; });
   return '<div class="node' + (hit ? " hit" : "") + '" style="--fc:' + color + '">'
+       + '<span class="gen">第' + gen + '代</span>'
        + '<div class="avas">' + p.map(function(x,j){
            return '<span class="ava" style="background:' + color + (j ? "bb" : "") + '">' + x.charAt(0) + "</span>";
          }).join("") + "</div>"
        + '<div class="pn">' + p.map(esc).join("<br>") + "</div></div>";
 }
-function treeHTML(i, color){
+function treeHTML(i, color, gen){
   var ks = kidsOf(i);
-  return "<li>" + nodeHTML(i, color)
-       + (ks.length ? "<ul>" + ks.map(function(k){ return treeHTML(k, color); }).join("") + "</ul>" : "")
+  return "<li>" + nodeHTML(i, color, gen)
+       + (ks.length ? "<ul>" + ks.map(function(k){ return treeHTML(k, color, gen + 1); }).join("") + "</ul>" : "")
        + "</li>";
 }
 function renderControls(){
@@ -295,12 +315,13 @@ function render(){
   if (state.branch >= bs.length) state.branch = 0;
   var bi = bs[state.branch];
   var color = BRANCH_COLORS[state.branch % BRANCH_COLORS.length];
+  var room = roomOf(bi);
   /* 總人數 = 陳波這一支 + 祖先（第一代2 + 第二代6 + 陳春耕1 + 阿美姑1） */
   var total = countPeople(0) + 10;
 
   document.getElementById("app").innerHTML =
       '<div class="head"><div class="k">家 族 族 譜</div>'
-    + "<h1>" + ANCESTORS.gen1.join(" ＆ ") + " 子孫族譜</h1>"
+    + "<h1>" + PAGE_TITLE + "</h1>"
     + '<div class="origin">' + ANCESTORS.origin + "</div>"
     + '<div class="count">共八代 · ' + total + " 人</div></div>"
 
@@ -317,13 +338,15 @@ function render(){
     + '<div class="genlab">第 四 代 · 點選分支展開子樹</div>'
     + '<div class="pills">'
     + bs.map(function(b,i){
+        var r = roomOf(b);
         return '<button data-branch="' + i + '" class="' + (i === state.branch ? "on" : "")
              + '" style="--fc:' + BRANCH_COLORS[i % BRANCH_COLORS.length] + '">'
-             + branchLabel(b) + " <small>" + countPeople(b) + "人</small></button>";
+             + branchLabel(b) + (r ? "（" + r + "）" : "")
+             + " <small>" + countPeople(b) + "人</small></button>";
       }).join("")
     + "</div>"
     + '<div class="branchhead" style="--fc:' + color + '"><div class="bt">'
-    + persons(bi).map(esc).join(" ＆ ") + ' 這一支</div>'
+    + persons(bi).map(esc).join(" ＆ ") + (room ? "（" + room + "）" : "") + ' 這一支</div>'
     + '<div class="bs">共 ' + countPeople(bi) + " 人 · 子樹太寬可左右滑動</div></div>"
     + '<div class="zoom">'
     + [[0.65,"小"],[0.85,"中"],[1,"大"]].map(function(z){
@@ -332,8 +355,8 @@ function render(){
     + "</div>"
     + (kidsOf(bi).length
         ? '<div class="treebox"><div class="tree" style="zoom:' + state.zoom + '"><ul>'
-          + treeHTML(bi, color) + "</ul></div></div>"
-        : '<div class="treebox"><div class="tree"><ul><li>' + nodeHTML(bi, color) + "</li></ul></div></div>"
+          + treeHTML(bi, color, 4) + "</ul></div></div>"
+        : '<div class="treebox"><div class="tree"><ul><li>' + nodeHTML(bi, color, 4) + "</li></ul></div></div>"
           + '<div class="empty">這一支目前還沒有登記子孫</div>');
 
   document.querySelectorAll("[data-branch]").forEach(function(b){
@@ -393,6 +416,7 @@ document.getElementById("go").onclick = doSearch;
 document.getElementById("q").addEventListener("keydown", function(e){ if (e.key === "Enter") doSearch(); });
 
 /* ================= 啟動：先用備份資料畫面，再抓線上最新資料 ================= */
+document.title = PAGE_TITLE;
 document.body.className = "t" + state.style;
 render();
 
