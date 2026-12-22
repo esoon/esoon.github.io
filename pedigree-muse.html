@@ -127,7 +127,7 @@
   .pills button.on { background:var(--fc); color:#fff; font-weight:700;
                      box-shadow:0 4px 12px color-mix(in srgb, var(--fc) 45%, transparent); }
   .pills button small { opacity:.75; font-size:11px; }
-  .branchhead { text-align:center; margin:16px 8px 0; position:relative; }
+  .branchhead { text-align:center; margin:16px 8px 0; position:relative; scroll-margin-top:14px; }
   .branchhead .bt { font-size:17px; font-weight:700; color:var(--fc); letter-spacing:1px; }
   .branchhead .bs { font-size:12.5px; color:var(--muted); margin-top:2px; }
   .zoom { display:flex; gap:6px; justify-content:center; margin-top:10px; position:relative; z-index:2; }
@@ -219,6 +219,8 @@ var ROOMS = {                   // 各房標註（沒寫的分支不標）
   "陳瑤評": "五房",
   "陳瑤琛": "六房"
 };
+/* 網址房別對照：#room-1 大房、#room-3 三房、#room-4 四房、#room-5 五房、#room-6 六房 */
+var ROOM_NUMBERS = { "陳瑤璋":1, "陳瑤謙":3, "陳瑤佳":4, "陳瑤評":5, "陳瑤琛":6 };
 var BRANCH_COLORS = ["#c96f4a","#8a6ba8","#4a7a96","#b8912a","#5b8c5a","#c25e7e","#7a6a53","#4a8a8a"];
 var STYLES = [
   ["A","A 溫潤家譜","#2f5d4c"],
@@ -269,6 +271,42 @@ function branchLabel(i){
 }
 function roomOf(i){ return ROOMS[branchLabel(i)] || ""; }
 function branches(){ return kidsOf(0); }
+
+/* ================= 網址房別：#room-1 大房、#room-3 三房… ================= */
+function branchHash(i){
+  var label = branchLabel(branches()[i]);
+  var num = ROOM_NUMBERS[label];
+  return num ? "#room-" + num : "#branch-" + encodeURIComponent(label);
+}
+function updateURL(){
+  try { history.replaceState(null, "", branchHash(state.branch)); } catch (e) {}
+}
+function branchFromURL(){
+  var bs = branches();
+  var hash = "";
+  try { hash = decodeURIComponent(location.hash.replace(/^#/, "")); } catch (e) {}
+  var params = new URLSearchParams(location.search);
+  var roomParam = params.get("room");
+  var branchParam = params.get("branch");
+  var m = hash.match(/^room-(\d+)$/) || (roomParam ? [null, roomParam] : null);
+  if (m) {
+    for (var i = 0; i < bs.length; i++) {
+      if (ROOM_NUMBERS[branchLabel(bs[i])] === +m[1]) return i;
+    }
+  }
+  var b = hash.match(/^branch-(.+)$/);
+  var name = b ? b[1] : branchParam;
+  if (name) {
+    for (var j = 0; j < bs.length; j++) {
+      if (branchLabel(bs[j]) === name) return j;
+    }
+  }
+  return -1;
+}
+function scrollToBranch(){
+  var el = document.querySelector(".branchhead");
+  if (el) el.scrollIntoView({ behavior:"smooth", block:"start" });
+}
 
 /* ================= 畫面 ================= */
 function ancCard(a){
@@ -360,7 +398,11 @@ function render(){
           + '<div class="empty">這一支目前還沒有登記子孫</div>');
 
   document.querySelectorAll("[data-branch]").forEach(function(b){
-    b.onclick = function(){ state.branch = +b.dataset.branch; render(); };
+    b.onclick = function(){
+      state.branch = +b.dataset.branch;
+      updateURL(); /* 網址同步變成這一房，可直接複製分享 */
+      render();
+    };
   });
   document.querySelectorAll("[data-zoom]").forEach(function(b){
     b.onclick = function(){ state.zoom = +b.dataset.zoom; render(); };
@@ -406,7 +448,7 @@ function doSearch(){
       })(b);
       if (found && foundBranch < 0) foundBranch = i;
     });
-    if (foundBranch >= 0) state.branch = foundBranch;
+    if (foundBranch >= 0) { state.branch = foundBranch; updateURL(); }
     else msg.textContent = "找不到「" + q + "」";
   }
   render();
@@ -415,10 +457,23 @@ function doSearch(){
 document.getElementById("go").onclick = doSearch;
 document.getElementById("q").addEventListener("keydown", function(e){ if (e.key === "Enter") doSearch(); });
 
-/* ================= 啟動：先用備份資料畫面，再抓線上最新資料 ================= */
+/* 網址被改（貼上別房連結、按上一頁）時跟著切換 */
+window.addEventListener("hashchange", function(){
+  var i = branchFromURL();
+  if (i >= 0 && i !== state.branch) {
+    state.branch = i;
+    render();
+    setTimeout(scrollToBranch, 60);
+  }
+});
+
+/* ================= 啟動：先看網址指定哪一房，再用備份資料畫面，最後抓線上最新資料 ================= */
 document.title = PAGE_TITLE;
 document.body.className = "t" + state.style;
+var urlBranch = branchFromURL();
+if (urlBranch >= 0) state.branch = urlBranch;
 render();
+if (urlBranch >= 0) setTimeout(scrollToBranch, 120); /* 用分享連結進來直接捲到那一房 */
 
 fetch(DATA_URL)
   .then(function(r){ return r.json(); })
@@ -426,6 +481,8 @@ fetch(DATA_URL)
     if (Array.isArray(rows) && rows.length > 1) {
       RAW = rows.filter(function(r){ return r && r.name; })
                 .map(function(r){ return [r.parent, r.name, +r.sort || 0]; });
+      var i = branchFromURL();
+      if (i >= 0) state.branch = i;
       render();
     }
   })
