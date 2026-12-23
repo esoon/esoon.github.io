@@ -57,11 +57,9 @@
   .count { display:inline-block; margin-top:8px; background:var(--countbg); color:var(--countink);
            padding:5px 16px; border-radius:999px; font-size:13px; }
   .datastatus { font-size:12px; color:var(--muted); margin-top:7px; min-height:16px; }
-  .datastatus .spin, .loadingbox .spin { display:inline-block; width:10px; height:10px; border-radius:50%;
+  .datastatus .spin { display:inline-block; width:10px; height:10px; border-radius:50%;
                       border:2px solid var(--frame); border-top-color:var(--muted);
                       animation: spin 0.8s linear infinite; vertical-align:-1px; margin-right:5px; }
-  .loadingbox { text-align:center; color:var(--muted); font-size:15px; padding:34px 0 26px; position:relative; }
-  .loadingbox .spin { width:18px; height:18px; border-width:3px; margin:0 0 10px; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
   /* ===== 搜尋列：Web 浮動右下，手機置底 ===== */
@@ -219,6 +217,7 @@ var PAGE_TITLE = "陳波家族族譜";   // 網頁標題
 var DEFAULT_STYLE = "E";        // 預設風格 A～F（E 夜空星圖）
 var DEFAULT_BRANCH = 2;         // 預設分支：0邱陳育 1陳瑤珍 2陳瑤璋 3陳瑤林 4陳瑤謙 5陳瑤佳 6陳瑤評 7陳瑤琛
 var DEFAULT_ZOOM = 1;           // 預設字體大小：0.65小 0.85中 1大
+var EMBEDDED_DATE = "2026-12-23"; // 內建快取資料的日期（第一次打開先顯示這份，背景抓到新資料會自動換掉）
 var ROOMS = {                   // 各房標註（沒寫的分支不標）
   "陳瑤璋": "大房",
   "陳瑤謙": "三房",
@@ -249,22 +248,22 @@ var ANCESTORS = {
           {names:["陳春耕"], sub:"女：阿美姑"} ]
 };
 
-/* 備份資料：抓不到線上資料（逾時/失敗）時才用這份。格式 [parent, name, sort]，pic 目前不使用 */
-var FALLBACK = [[-1,"陳波-陳周碧",1],[0,"邱炳輝-邱陳育",0],[0,"陳瑤珍",0],[0,"陳瑤璋-陳蘇足-陳潘甚",0],[3,"黃倍生-陳欣欣",1],[3,"劉文鼎-陳心心",2],[3,"陳得能",3],[3,"陳得福-陳莊千鶴",4],[7,"陳意順-梁琦",0],[3,"林水龍-陳英子",5],[0,"陳瑤林",0],[0,"陳瑤謙-陳蔡惜",0],[11,"陳靜江",1],[11,"陳澄江",3],[13,"陳元上-張毓琪",1],[14,"陳世昕",1],[14,"陳世緯",2],[13,"陳元正-林美玲-林宜靜",2],[17,"陳世穎",1],[17,"陳世泓-陳雅雯",2],[13,"陳元龍-曾玉樺",3],[20,"陳睿妤",1],[20,"陳睿伶",2],[20,"陳世毅",3],[11,"陳江通-陳珠江",4],[24,"徐亞華-陳盈如",1],[25,"徐士軒",1],[25,"徐士皓",2],[24,"魏文信-陳盈美",2],[28,"魏任儀",0],[24,"陳楷國",3],[30,"陳俞安",0],[24,"陳楷敏",4],[11,"林明哲-陳純純",6],[33,"林俊賢",1],[33,"林靜怡",2],[0,"陳瑤佳-陳邱好",0],[36,"林金源-陳素貞",1],[37,"林怡君",1],[37,"林敬恆-顏伊旻",2],[37,"林怡靚",3],[36,"賴錫昌-陳素環",2],[41,"賴筱涵",0],[36,"洪清賢-陳素容",3],[43,"洪偉銘",1],[43,"洪偉誠",2],[36,"陳克信-李瓊華",4],[46,"陳毅",1],[46,"陳陽",2],[36,"陳素如",5],[49,"洪萱恩",1],[49,"洪萱慈",2],[0,"陳瑤評-陳李瑟嬌",0],[52,"陳建重-陳林員",1],[53,"陳宗彥-陳仕宜",1],[54,"陳君瑗",1],[53,"康振雄-陳仕其",2],[56,"康皓翔",1],[53,"陳仕承-洪千柔",3],[52,"林東明-陳妙芳",2],[59,"林瑞婷",0],[52,"陳妙芬",3],[0,"陳瑤琛-陳林麗珠",0],[62,"陳彥豪-阮垂貞",1],[63,"陳雪柔",0],[62,"陳鈺正-黃美麗",2],[65,"陳致良-陳侑忻",1],[65,"陳秉宗",2],[62,"陳榮原-陳淑真",3],[68,"陳逸軒",1],[68,"陳逸翔-陳億玹",2],[68,"陳逸齊-林均",3],[62,"陳寶寧",4],[72,"林家賢-歐思廷",0],[62,"陳宏城",5],[74,"陳柏瑋",0],[14,"陳昰名",0],[56,"康昱翎",2],[8,"陳士滕",1],[54,"陳君琇",2],[8,"陳筠樺",2],[11,"陳義昭",2],[11,"陳義和",5],[58,"陳宥菲",1],[70,"陳辛羽",1],[58,"陳宥璇",2],[58,"陳宥愷",3],[19,"陳芯",1],[71,"陳彤",1]];
+/* 內建快取資料（2026-12-23 從 Google 試算表抓的）。
+   只是第一次打開的墊底畫面；每次打開都會在背景抓最新資料自動換掉，不用手動更新這裡。
+   格式 [parent, name, sort] */
+var EMBEDDED_DATA = [[-1,"陳波-陳周碧",1],[0,"邱炳輝-邱陳育",0],[0,"陳瑤珍",0],[0,"陳瑤璋-陳蘇足-陳潘甚",0],[3,"黃倍生-陳欣欣",1],[3,"劉文鼎-陳心心",2],[3,"陳得能",3],[3,"陳得福-陳莊千鶴",4],[7,"陳意順-梁琦",0],[3,"林水龍-陳英子",5],[0,"陳瑤林",0],[0,"陳瑤謙-陳蔡惜",0],[11,"陳靜江",1],[11,"陳澄江",3],[13,"陳元上-張毓琪",1],[14,"陳世昕-張巧穎",1],[14,"陳世緯-廖宇淳",2],[13,"陳元正-林美玲-林宜靜",2],[17,"陳世穎",1],[17,"陳世泓-陳雅雯",2],[13,"陳元龍-曾玉樺",3],[20,"陳睿妤",1],[20,"陳睿伶",2],[20,"陳世毅",3],[11,"陳江通-陳珠江",4],[24,"徐亞華-陳盈如",1],[25,"徐士軒",1],[25,"徐士皓",2],[24,"魏文信-陳盈美",2],[28,"魏任儀",0],[24,"陳楷國",3],[30,"陳俞安",0],[24,"陳楷敏",4],[11,"林明哲-陳純純",6],[33,"林俊賢",1],[33,"林靜怡",2],[0,"陳瑤佳-陳邱好",0],[36,"林金源-陳素貞",1],[37,"林怡君",1],[37,"林敬恆-顏伊旻",2],[37,"林怡靚",3],[36,"賴錫昌-陳素環",2],[41,"賴筱涵",0],[36,"洪清賢-陳素容",3],[43,"洪偉銘",1],[43,"洪偉誠",2],[36,"陳克信-李瓊華",4],[46,"陳毅",1],[46,"陳陽",2],[36,"陳素如",5],[49,"洪萱恩",1],[49,"洪萱慈",2],[0,"陳瑤評-陳李瑟嬌",0],[52,"陳建重-陳林員",1],[53,"陳宗彥-陳仕宜",1],[54,"陳君瑗",1],[53,"康振雄-陳仕其",2],[56,"康皓翔",1],[53,"陳仕承-洪千柔",3],[52,"林東明-陳妙芳",2],[59,"林瑞婷",0],[52,"陳妙芬",3],[0,"陳瑤琛-陳林麗珠",0],[62,"陳彥豪-阮垂貞",1],[63,"陳雪柔",0],[62,"陳鈺正-黃美麗",2],[65,"陳致良-陳侑忻",1],[65,"陳秉宗",2],[62,"陳榮原-陳淑真",3],[68,"陳逸軒",1],[68,"陳逸翔-陳億玹",2],[68,"陳逸齊-林均",3],[62,"陳寶寧",4],[72,"林家賢-歐思廷",0],[62,"陳宏城",5],[74,"陳柏瑋",1],[14,"陳昰名",3],[56,"康昱翎",2],[8,"陳士滕",1],[54,"陳君琇",2],[8,"陳筠樺",2],[11,"陳義昭",2],[11,"陳義和",5],[58,"陳宥菲",1],[70,"陳辛羽",1],[58,"陳宥璇",2],[58,"陳宥愷",3],[19,"陳芯",1],[71,"陳彤",1],[15,"陳芮宸",1]];
 
 /* ================= 狀態 ================= */
-/* 上次抓到的資料存在瀏覽器裡；無痕/第一次開沒有，就等新資料抓完才畫樹，不先畫舊備份 */
-var RAW = FALLBACK;
-var hasCache = false;
+/* 先用上次抓到的資料（存在瀏覽器裡），沒有才用內建快取，立刻畫面不等 API */
+var RAW = EMBEDDED_DATA;
 try {
   var cached = JSON.parse(localStorage.getItem("pedigree-data-v1") || "null");
-  if (Array.isArray(cached) && cached.length > 1) { RAW = cached; hasCache = true; }
+  if (Array.isArray(cached) && cached.length > 1) RAW = cached;
 } catch (e) {}
 var state = { style: DEFAULT_STYLE, branch: DEFAULT_BRANCH, zoom: DEFAULT_ZOOM, hit: "",
-              loading: !hasCache,
-              dataStatus: '<span class="spin"></span>資料更新中…' };
+              dataStatus: '<span class="spin"></span>背景更新資料中…' };
 try {
-  var saved = localStorage.getItem("pedigree-style-v2"); /* 換 key 讓新預設 E 生效一次，之後記住家人選的 */
+  var saved = localStorage.getItem("pedigree-style-v2");
   if (saved && "ABCDEF".indexOf(saved) >= 0) state.style = saved;
 } catch (e) {}
 
@@ -372,43 +371,11 @@ function render(){
   /* 總人數 = 陳波這一支 + 祖先（第一代2 + 第二代6 + 陳春耕1 + 阿美姑1） */
   var total = countPeople(0) + 10;
 
-  var branchSection;
-  if (state.loading) {
-    /* 還沒抓到新資料、也沒有上次資料：只顯示載入中，不先畫舊備份 */
-    branchSection = '<div class="genlab">第 四 代 · 點選分支展開子樹</div>'
-      + '<div class="loadingbox"><span class="spin"></span><br>資料載入中，請稍候…</div>';
-  } else {
-    branchSection =
-        '<div class="genlab">第 四 代 · 點選分支展開子樹</div>'
-      + '<div class="pills">'
-      + bs.map(function(b,i){
-          var r = roomOf(b);
-          return '<button data-branch="' + i + '" class="' + (i === state.branch ? "on" : "")
-               + '" style="--fc:' + BRANCH_COLORS[i % BRANCH_COLORS.length] + '">'
-               + branchLabel(b) + (r ? "（" + r + "）" : "")
-               + " <small>" + countPeople(b) + "人</small></button>";
-        }).join("")
-      + "</div>"
-      + '<div class="branchhead" style="--fc:' + color + '"><div class="bt">'
-      + persons(bi).map(esc).join(" ＆ ") + (room ? "（" + room + "）" : "") + ' 這一支</div>'
-      + '<div class="bs">共 ' + countPeople(bi) + " 人 · 子樹太寬可左右滑動</div></div>"
-      + '<div class="zoom">'
-      + [[0.65,"小"],[0.85,"中"],[1,"大"]].map(function(z){
-          return '<button data-zoom="' + z[0] + '" class="' + (state.zoom === z[0] ? "on" : "") + '">' + z[1] + "</button>";
-        }).join("")
-      + "</div>"
-      + (kidsOf(bi).length
-          ? '<div class="treebox"><div class="tree" style="zoom:' + state.zoom + '"><ul>'
-            + treeHTML(bi, color, 4) + "</ul></div></div>"
-          : '<div class="treebox"><div class="tree"><ul><li>' + nodeHTML(bi, color, 4) + "</li></ul></div></div>"
-            + '<div class="empty">這一支目前還沒有登記子孫</div>');
-  }
-
   document.getElementById("app").innerHTML =
       '<div class="head"><div class="k">家 族 族 譜</div>'
     + "<h1>" + PAGE_TITLE + "</h1>"
     + '<div class="origin">' + ANCESTORS.origin + "</div>"
-    + (state.loading ? "" : '<div class="count">共八代 · ' + total + " 人</div>")
+    + '<div class="count">共八代 · ' + total + " 人</div>"
     + '<div class="datastatus">' + state.dataStatus + "</div></div>"
 
     + '<div class="genlab">第 一 代</div>'
@@ -421,7 +388,29 @@ function render(){
     + '<div class="genlab">第 三 代</div>'
     + '<div class="ancrow">' + ANCESTORS.gen3.map(ancCard).join("") + "</div>"
     + '<div class="trunk"></div>'
-    + branchSection;
+    + '<div class="genlab">第 四 代 · 點選分支展開子樹</div>'
+    + '<div class="pills">'
+    + bs.map(function(b,i){
+        var r = roomOf(b);
+        return '<button data-branch="' + i + '" class="' + (i === state.branch ? "on" : "")
+             + '" style="--fc:' + BRANCH_COLORS[i % BRANCH_COLORS.length] + '">'
+             + branchLabel(b) + (r ? "（" + r + "）" : "")
+             + " <small>" + countPeople(b) + "人</small></button>";
+      }).join("")
+    + "</div>"
+    + '<div class="branchhead" style="--fc:' + color + '"><div class="bt">'
+    + persons(bi).map(esc).join(" ＆ ") + (room ? "（" + room + "）" : "") + ' 這一支</div>'
+    + '<div class="bs">共 ' + countPeople(bi) + " 人 · 子樹太寬可左右滑動</div></div>"
+    + '<div class="zoom">'
+    + [[0.65,"小"],[0.85,"中"],[1,"大"]].map(function(z){
+        return '<button data-zoom="' + z[0] + '" class="' + (state.zoom === z[0] ? "on" : "") + '">' + z[1] + "</button>";
+      }).join("")
+    + "</div>"
+    + (kidsOf(bi).length
+        ? '<div class="treebox"><div class="tree" style="zoom:' + state.zoom + '"><ul>'
+          + treeHTML(bi, color, 4) + "</ul></div></div>"
+        : '<div class="treebox"><div class="tree"><ul><li>' + nodeHTML(bi, color, 4) + "</li></ul></div></div>"
+          + '<div class="empty">這一支目前還沒有登記子孫</div>');
 
   document.querySelectorAll("[data-branch]").forEach(function(b){
     b.onclick = function(){
@@ -493,47 +482,42 @@ window.addEventListener("hashchange", function(){
   }
 });
 
-/* ================= 啟動：先看網址指定哪一房，再抓最新資料（防快取） ================= */
+/* ================= 啟動：快取立刻畫面，背景每次抓最新（防快取） ================= */
 document.title = PAGE_TITLE;
 document.body.className = "t" + state.style;
 var urlBranch = branchFromURL();
 if (urlBranch >= 0) state.branch = urlBranch;
 render();
-if (urlBranch >= 0 && !state.loading) setTimeout(scrollToBranch, 120);
+if (urlBranch >= 0) setTimeout(scrollToBranch, 120);
 
-var fetchDone = false;
-function finishLoading(status){
-  if (fetchDone) return;
-  fetchDone = true;
-  state.loading = false;
-  state.dataStatus = status;
-  var i = branchFromURL();
-  if (i >= 0) state.branch = i;
-  render();
-  if (i >= 0) setTimeout(scrollToBranch, 80);
+function syncStatus(){
+  var now = new Date();
+  var pad = function(n){ return (n < 10 ? "0" : "") + n; };
+  return "資料已同步 " + now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate())
+       + " " + pad(now.getHours()) + ":" + pad(now.getMinutes());
 }
-/* 10 秒還抓不到，就先用備份/上次資料畫面，不要讓家人一直等 */
-setTimeout(function(){
-  finishLoading(hasCache ? "抓取逾時，顯示上次資料" : "抓取逾時，顯示備份資料");
-}, 10000);
-
 var freshURL = DATA_URL + (DATA_URL.indexOf("?") >= 0 ? "&" : "?") + "_=" + Date.now();
 fetch(freshURL, { cache: "no-store" })
   .then(function(r){ return r.json(); })
   .then(function(rows){
     if (Array.isArray(rows) && rows.length > 1) {
-      RAW = rows.filter(function(r){ return r && r.name; })
-                .map(function(r){ return [r.parent, r.name, +r.sort || 0]; });
+      var next = rows.filter(function(r){ return r && r.name; })
+                     .map(function(r){ return [r.parent, r.name, +r.sort || 0]; });
+      var changed = JSON.stringify(next) !== JSON.stringify(RAW);
+      RAW = next;
       try { localStorage.setItem("pedigree-data-v1", JSON.stringify(RAW)); } catch (e) {}
-      var now = new Date();
-      var pad = function(n){ return (n < 10 ? "0" : "") + n; };
-      finishLoading("資料已同步 " + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds()));
+      state.dataStatus = syncStatus() + (changed ? "（已更新）" : "");
+      var i = branchFromURL();
+      if (i >= 0) state.branch = i;
+      render();
     } else {
-      finishLoading(hasCache ? "資料格式異常，顯示上次資料" : "資料格式異常，顯示備份資料");
+      state.dataStatus = "資料版本 " + EMBEDDED_DATE;
+      render();
     }
   })
   .catch(function(){
-    finishLoading(hasCache ? "抓不到最新資料，顯示上次資料" : "抓不到最新資料，顯示備份資料");
+    state.dataStatus = "資料版本 " + EMBEDDED_DATE;
+    render();
   });
 </script>
 </body>
