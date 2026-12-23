@@ -56,6 +56,11 @@
   .head .origin { font-size:12.5px; color:var(--muted); line-height:1.65; }
   .count { display:inline-block; margin-top:8px; background:var(--countbg); color:var(--countink);
            padding:5px 16px; border-radius:999px; font-size:13px; }
+  .datastatus { font-size:12px; color:var(--muted); margin-top:7px; min-height:16px; }
+  .datastatus .spin { display:inline-block; width:10px; height:10px; border-radius:50%;
+                      border:2px solid var(--frame); border-top-color:var(--muted);
+                      animation: spin 0.8s linear infinite; vertical-align:-1px; margin-right:5px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
 
   /* ===== 搜尋列：Web 浮動右下，手機置底 ===== */
   .searchbar {
@@ -242,12 +247,18 @@ var ANCESTORS = {
           {names:["陳春耕"], sub:"女：阿美姑"} ]
 };
 
-/* 備份資料：抓不到線上資料時用這份。格式 [parent, name, sort]，pic 目前不使用 */
+/* 備份資料：第一次開、還沒有上次抓到的資料時用這份。格式 [parent, name, sort]，pic 目前不使用 */
 var FALLBACK = [[-1,"陳波-陳周碧",1],[0,"邱炳輝-邱陳育",0],[0,"陳瑤珍",0],[0,"陳瑤璋-陳蘇足-陳潘甚",0],[3,"黃倍生-陳欣欣",1],[3,"劉文鼎-陳心心",2],[3,"陳得能",3],[3,"陳得福-陳莊千鶴",4],[7,"陳意順-梁琦",0],[3,"林水龍-陳英子",5],[0,"陳瑤林",0],[0,"陳瑤謙-陳蔡惜",0],[11,"陳靜江",1],[11,"陳澄江",3],[13,"陳元上-張毓琪",1],[14,"陳世昕",1],[14,"陳世緯",2],[13,"陳元正-林美玲-林宜靜",2],[17,"陳世穎",1],[17,"陳世泓-陳雅雯",2],[13,"陳元龍-曾玉樺",3],[20,"陳睿妤",1],[20,"陳睿伶",2],[20,"陳世毅",3],[11,"陳江通-陳珠江",4],[24,"徐亞華-陳盈如",1],[25,"徐士軒",1],[25,"徐士皓",2],[24,"魏文信-陳盈美",2],[28,"魏任儀",0],[24,"陳楷國",3],[30,"陳俞安",0],[24,"陳楷敏",4],[11,"林明哲-陳純純",6],[33,"林俊賢",1],[33,"林靜怡",2],[0,"陳瑤佳-陳邱好",0],[36,"林金源-陳素貞",1],[37,"林怡君",1],[37,"林敬恆-顏伊旻",2],[37,"林怡靚",3],[36,"賴錫昌-陳素環",2],[41,"賴筱涵",0],[36,"洪清賢-陳素容",3],[43,"洪偉銘",1],[43,"洪偉誠",2],[36,"陳克信-李瓊華",4],[46,"陳毅",1],[46,"陳陽",2],[36,"陳素如",5],[49,"洪萱恩",1],[49,"洪萱慈",2],[0,"陳瑤評-陳李瑟嬌",0],[52,"陳建重-陳林員",1],[53,"陳宗彥-陳仕宜",1],[54,"陳君瑗",1],[53,"康振雄-陳仕其",2],[56,"康皓翔",1],[53,"陳仕承-洪千柔",3],[52,"林東明-陳妙芳",2],[59,"林瑞婷",0],[52,"陳妙芬",3],[0,"陳瑤琛-陳林麗珠",0],[62,"陳彥豪-阮垂貞",1],[63,"陳雪柔",0],[62,"陳鈺正-黃美麗",2],[65,"陳致良-陳侑忻",1],[65,"陳秉宗",2],[62,"陳榮原-陳淑真",3],[68,"陳逸軒",1],[68,"陳逸翔-陳億玹",2],[68,"陳逸齊-林均",3],[62,"陳寶寧",4],[72,"林家賢-歐思廷",0],[62,"陳宏城",5],[74,"陳柏瑋",0],[14,"陳昰名",0],[56,"康昱翎",2],[8,"陳士滕",1],[54,"陳君琇",2],[8,"陳筠樺",2],[11,"陳義昭",2],[11,"陳義和",5],[58,"陳宥菲",1],[70,"陳辛羽",1],[58,"陳宥璇",2],[58,"陳宥愷",3],[19,"陳芯",1],[71,"陳彤",1]];
 
 /* ================= 狀態 ================= */
+/* 先用上次抓到的資料（存在瀏覽器裡），沒有才用內建備份 */
 var RAW = FALLBACK;
-var state = { style: DEFAULT_STYLE, branch: DEFAULT_BRANCH, zoom: DEFAULT_ZOOM, hit: "" };
+try {
+  var cached = JSON.parse(localStorage.getItem("pedigree-data-v1") || "null");
+  if (Array.isArray(cached) && cached.length > 1) RAW = cached;
+} catch (e) {}
+var state = { style: DEFAULT_STYLE, branch: DEFAULT_BRANCH, zoom: DEFAULT_ZOOM, hit: "",
+              dataStatus: '<span class="spin"></span>資料更新中…' };
 try {
   var saved = localStorage.getItem("pedigree-style-v2"); /* 換 key 讓新預設 E 生效一次，之後記住家人選的 */
   if (saved && "ABCDEF".indexOf(saved) >= 0) state.style = saved;
@@ -361,7 +372,8 @@ function render(){
       '<div class="head"><div class="k">家 族 族 譜</div>'
     + "<h1>" + PAGE_TITLE + "</h1>"
     + '<div class="origin">' + ANCESTORS.origin + "</div>"
-    + '<div class="count">共八代 · ' + total + " 人</div></div>"
+    + '<div class="count">共八代 · ' + total + " 人</div>"
+    + '<div class="datastatus">' + state.dataStatus + "</div></div>"
 
     + '<div class="genlab">第 一 代</div>'
     + '<div class="rootwrap"><div class="root"><div class="t">' + ANCESTORS.gen1.join("<br>") + '</div>'
@@ -467,7 +479,7 @@ window.addEventListener("hashchange", function(){
   }
 });
 
-/* ================= 啟動：先看網址指定哪一房，再用備份資料畫面，最後抓線上最新資料 ================= */
+/* ================= 啟動：先看網址指定哪一房，畫面上次資料，再抓最新（防快取） ================= */
 document.title = PAGE_TITLE;
 document.body.className = "t" + state.style;
 var urlBranch = branchFromURL();
@@ -475,18 +487,29 @@ if (urlBranch >= 0) state.branch = urlBranch;
 render();
 if (urlBranch >= 0) setTimeout(scrollToBranch, 120); /* 用分享連結進來直接捲到那一房 */
 
-fetch(DATA_URL)
+var freshURL = DATA_URL + (DATA_URL.indexOf("?") >= 0 ? "&" : "?") + "_=" + Date.now();
+fetch(freshURL, { cache: "no-store" })
   .then(function(r){ return r.json(); })
   .then(function(rows){
     if (Array.isArray(rows) && rows.length > 1) {
       RAW = rows.filter(function(r){ return r && r.name; })
                 .map(function(r){ return [r.parent, r.name, +r.sort || 0]; });
+      try { localStorage.setItem("pedigree-data-v1", JSON.stringify(RAW)); } catch (e) {}
+      var now = new Date();
+      var pad = function(n){ return (n < 10 ? "0" : "") + n; };
+      state.dataStatus = "資料已同步 " + pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
       var i = branchFromURL();
       if (i >= 0) state.branch = i;
       render();
+    } else {
+      state.dataStatus = "資料格式異常，顯示上次資料";
+      render();
     }
   })
-  .catch(function(){ /* 抓不到就維持備份資料 */ });
+  .catch(function(){
+    state.dataStatus = "抓不到最新資料，顯示上次資料";
+    render();
+  });
 </script>
 </body>
 </html>
